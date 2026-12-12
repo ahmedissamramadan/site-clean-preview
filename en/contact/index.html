@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact · Ahmed Issam</title>
+    <meta
+      name="description"
+      content="Message me on WhatsApp or email. Three lines about your business is enough. Nothing is stored on this site."
+    />
+    <link rel="canonical" href="https://ahmedissamramadan.github.io/en/contact/" />
+    <link rel="alternate" hreflang="ar" href="https://ahmedissamramadan.github.io/contact/" />
+    <link rel="alternate" hreflang="en" href="https://ahmedissamramadan.github.io/en/contact/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◈</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/site.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="site-container navbar-inner">
+        <a href="../" class="logo"><span class="logo-symbol">◈</span> <span>Ahmed Issam</span></a>
+        <div class="nav-links">
+          <a href="../" class="nav-link">Home</a>
+          <a href="../services/" class="nav-link">Service &amp; price</a>
+          <a href="../work/" class="nav-link">Work</a>
+          <a href="./" class="nav-link active">Contact</a>
+          <a href="../../contact/" class="nav-link lang-switch" hreflang="ar">العربية</a>
+        </div>
+        <div class="nav-controls">
+          <button id="theme-toggle" class="btn btn-secondary theme-btn" aria-label="Toggle dark mode">
+            <span class="theme-icon-dark">☾</span>
+            <span class="theme-icon-light" style="display: none">☀</span>
+          </button>
+          <button id="menu-toggle" class="hamburger-btn" aria-label="Menu" aria-expanded="false">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu">
+      <div class="site-container">
+        <a href="../" class="mobile-nav-link">Home</a>
+        <a href="../services/" class="mobile-nav-link">Service &amp; price</a>
+        <a href="../work/" class="mobile-nav-link">Work</a>
+        <a href="./" class="mobile-nav-link active">Contact</a>
+        <a href="../../contact/" class="mobile-nav-link" hreflang="ar">العربية</a>
+      </div>
+    </div>
+
+    <header class="hero">
+      <div class="site-container">
+        <span class="hero__eyebrow">Contact</span>
+        <h1>Tell me what eats <em>most of your time</em></h1>
+        <p class="hero__lead">
+          Three lines about your business is enough, and I reply the same working day.
+          If the system is not right for you, I'll say so.
+        </p>
+      </div>
+    </header>
+
+    <section>
+      <div class="site-container">
+        <div class="contact-grid">
+          <div class="card-glass">
+            <h2 class="section-title" style="font-size: 1.35rem">Write the message</h2>
+            <form id="contact-form" class="form-grid" novalidate>
+              <div class="field">
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="Name" />
+              </div>
+              <div class="field">
+                <label for="business">Your business</label>
+                <input id="business" name="business" type="text" placeholder="Clinic, office, shop, company…" />
+              </div>
+              <div class="field">
+                <label for="problem">What takes most of your time when answering customers?</label>
+                <textarea
+                  id="problem"
+                  name="problem"
+                  placeholder="For example: we answer the same questions twenty times a day, and messages arrive after hours."
+                ></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="send-wa" class="btn btn-wa">Send on WhatsApp</button>
+                <button type="button" id="send-mail" class="btn btn-secondary">Send by email</button>
+              </div>
+              <p class="form-note">
+                The buttons open WhatsApp or your own mail app with the message ready. Nothing is stored
+                on this site, and there is no form sending anywhere.
+              </p>
+            </form>
+          </div>
+
+          <div class="card-glass">
+            <h2 class="section-title" style="font-size: 1.35rem">Or reach me directly</h2>
+            <div class="contact-lines">
+              <p class="contact-line">
+                <span class="text-gold">◈</span>
+                <span>WhatsApp: <a href="https://wa.me/201008547934" target="_blank" rel="noopener">01008547934</a></span>
+              </p>
+              <p class="contact-line">
+                <span class="text-gold">◈</span>
+                <span>Phone: <a href="tel:+201008547934">01008547934</a></span>
+              </p>
+              <p class="contact-line">
+                <span class="text-gold">◈</span>
+                <span>Email: <a href="mailto:ahmedissam.work@gmail.com">ahmedissam.work@gmail.com</a></span>
+              </p>
+              <p class="contact-line">
+                <span class="text-gold">◈</span>
+                <span>GitHub: <a href="https://github.com/ahmedissamramadan" target="_blank" rel="noopener">ahmedissamramadan</a></span>
+              </p>
+            </div>
+            <p class="form-note" style="margin-block-start: 1.2rem">
+              If you want a call, write "call" and I send you two times to pick from.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="site-container footer-inner">
+        <div>
+          <div class="logo" style="margin-block-end: var(--space-xs)">
+            <span class="logo-symbol">◈</span> <span>Ahmed Issam Ramadan</span>
+          </div>
+          <p class="text-secondary font-size-sm">WhatsApp reply and follow-up systems for small businesses · Egypt</p>
+        </div>
+        <div class="footer-links">
+          <a href="tel:+201008547934" class="nav-link">01008547934</a>
+          <a href="https://wa.me/201008547934" class="nav-link" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="mailto:ahmedissam.work@gmail.com" class="nav-link">Email</a>
+          <a href="https://github.com/ahmedissamramadan" class="nav-link" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <p class="text-secondary font-size-sm">© 2026 Ahmed Issam Ramadan</p>
+      </div>
+    </footer>
+
+    <script src="../../js/site.js"></script>
+  </body>
+</html>
