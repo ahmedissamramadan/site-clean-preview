@@ -389,6 +389,7 @@
     let visible = true, onScreen = true, raf = 0, last = 0;
     // لو الجهاز مش قادر، نقلل الشغل تلقائيًا بدل ما نسيب الصفحة تتقطع
     let probeFrames = 0, probeStart = 0, tuned = false, degraded = false;
+    let renderCost = 0, renderCount = 0;
     function tune(now) {
       if (tuned) return;
       if (!probeStart) { probeStart = now; return; }
@@ -431,7 +432,9 @@
         portrait.position.y = Math.sin(t / 1700) * 0.05;
         frame.position.y = portrait.position.y;
       }
+      const rt0 = performance.now();
       renderer.render(scene, camera);
+      renderCost += performance.now() - rt0; renderCount++;
       if (window.__hero3d) window.__hero3d.frames++;
       tune(t);
     }
@@ -459,6 +462,7 @@
     window.__hero3d = {
       ready: true, dpr, lowPower, frames: 0,
       get degraded() { return degraded; },
+      get avgRenderMs() { return renderCount ? +(renderCost / renderCount).toFixed(2) : null; },
       measure(ms) {
         return new Promise((res) => {
           const f0 = window.__hero3d.frames, t0 = performance.now();
