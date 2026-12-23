@@ -396,8 +396,9 @@
       probeFrames++;
       if (probeFrames < 45) return;
       tuned = true;
-      const avg = (now - probeStart) / probeFrames;
-      if (avg > 34) {
+      // نقيس تكلفة الرسم نفسها، مش المسافة بين الفريمات (المتصفح ممكن يبعتها بأقل)
+      const avg = renderCount ? renderCost / renderCount : 0;
+      if (avg > 8) {
         degraded = true;
         items.slice(3).forEach((it) => { it.obj.visible = false; });
         renderer.setPixelRatio(Math.max(0.6, dpr * 0.78));
