@@ -319,7 +319,7 @@
     const allMakers = [makeCup, makeBall, makeStadium, makeWhistle, makeMic, makeScarf];
     const makers = window.innerWidth < 760 ? [makeCup, makeBall, makeStadium, makeMic, makeScarf] : allMakers;
     const items = [];
-    const RAD = 2.05;
+    const RAD = 2.25;
     makers.forEach((mk, i) => {
       const holder = new THREE.Group();
       const a = (i / makers.length) * Math.PI * 2;
@@ -416,6 +416,7 @@
         frame.position.y = portrait.position.y;
       }
       renderer.render(scene, camera);
+      if (window.__hero3d) window.__hero3d.frames++;
     }
 
     function updateRun() {
@@ -439,12 +440,14 @@
     updateRun();
 
     window.__hero3d = {
-      ready: true, dpr, lowPower,
+      ready: true, dpr, lowPower, frames: 0,
       measure(ms) {
         return new Promise((res) => {
-          let n = 0; const t0 = performance.now();
-          const tick = () => { n++; if (performance.now() - t0 < ms) requestAnimationFrame(tick); else res(Math.round((n * 1000) / (performance.now() - t0))); };
-          requestAnimationFrame(tick);
+          const f0 = window.__hero3d.frames, t0 = performance.now();
+          setTimeout(() => {
+            const dt = (performance.now() - t0) / 1000;
+            res(Math.round((window.__hero3d.frames - f0) / dt));
+          }, ms);
         });
       }
     };
