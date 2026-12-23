@@ -159,7 +159,7 @@
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 1;
 
-    const cardW = window.innerWidth < 760 ? 2.02 : 2.55;
+    const cardW = window.innerWidth < 760 ? 2.02 : 2.2;
     const cardH = cardW * (960 / 720);
     const sdf = [
       'float sdRound(vec2 p, vec2 b, float r){',
@@ -320,7 +320,7 @@
     const allMakers = [makeCup, makeBall, makeStadium, makeWhistle, makeMic, makeScarf];
     const makers = window.innerWidth < 760 ? [makeCup, makeBall, makeStadium, makeMic] : allMakers;
     const items = [];
-    const RAD = 2.25;
+    const RAD = window.innerWidth < 760 ? 2.25 : 3.15;
     makers.forEach((mk, i) => {
       const holder = new THREE.Group();
       const a = (i / makers.length) * Math.PI * 2;
