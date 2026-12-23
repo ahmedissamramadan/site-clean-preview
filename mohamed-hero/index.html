@@ -30,8 +30,8 @@
   /* سكاف يخلّي النص مقروء دايمًا، ويسيب الصورة تنام في الظلام */
   .fade{position:absolute; inset:0; pointer-events:none; z-index:1;
     background:
-      linear-gradient(180deg, rgba(7,7,10,.62) 0%, rgba(7,7,10,.10) 16%, rgba(7,7,10,0) 30%,
-                      rgba(7,7,10,.55) 44%, rgba(7,7,10,.94) 56%, var(--ink) 68%),
+      linear-gradient(180deg, rgba(7,7,10,.55) 0%, rgba(7,7,10,.06) 14%, rgba(7,7,10,0) 28%,
+                      rgba(7,7,10,.30) 46%, rgba(7,7,10,.88) 60%, var(--ink) 72%),
       radial-gradient(85% 60% at 50% 26%, transparent 42%, rgba(7,7,10,.62) 100%)}
   .hero-in{position:relative; z-index:2; width:min(680px,100%); margin:auto auto 0; text-align:center;
     padding:0 18px max(34px, env(safe-area-inset-bottom))}
@@ -170,7 +170,7 @@ async function start() {
   const hemi = new THREE.HemisphereLight(0x2a2140, 0x120a06, 0.55);
   scene.add(hemi);
 
-  const key = new THREE.DirectionalLight(0xffd9a6, 3.1);
+  const key = new THREE.DirectionalLight(0xffd9a6, 3.9);
   key.position.set(-2.6, 6.2, 4.2);
   key.castShadow = true;
   key.shadow.mapSize.set(isPhone ? 512 : 1024, isPhone ? 512 : 1024);
@@ -185,7 +185,7 @@ async function start() {
   rim.position.set(3.4, 2.4, -3.2);
   scene.add(rim);
 
-  const fill = new THREE.PointLight(0xe9c25c, 12, 14, 2);
+  const fill = new THREE.PointLight(0xe9c25c, 26, 16, 2);
   fill.position.set(1.8, 1.2, 2.6);
   scene.add(fill);
 
@@ -212,7 +212,7 @@ async function start() {
   }
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(60, 90),
-    new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.92, metalness: 0.04, color: 0xb9d3b4 })
+    new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.88, metalness: 0.05, color: 0xdcecd6 })
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.z = -14;
@@ -327,7 +327,7 @@ async function start() {
 
   const props = [];
   const jobs = [
-    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.50, { x: 0.92, y: 0, z: 0.80 }, 0)),
+    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.46, { x: 0.95, y: 0, z: 0.45 }, 0)),
     loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.80, { x: -1.02, y: 0.40, z: 0.35 }, 0)),
     loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 4.6, { x: 0.15, y: 0, z: -2.7 }, 0.42))
   ];
@@ -372,7 +372,7 @@ async function start() {
 
     const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.53;
     const avail = Math.max(200, Math.min(copyTop - 6, h * 0.74));
-    const targetH = avail * 0.90;
+    const targetH = avail * 0.86;
     let s = root.scale.x || 1;
     let ry = root.position.y;
     for (let i = 0; i < 5; i++) {
