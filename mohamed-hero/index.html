@@ -163,8 +163,8 @@ async function start() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
-  camera.position.set(0, 2.05, 9.4);
-  camera.lookAt(0, 1.55, 0);
+  camera.position.set(0, 2.35, 9.2);
+  camera.lookAt(0, 1.35, 0);
 
   // ── إضاءة: كشاف ملعب ليلي واحد + ريم أحمر + فيل ذهبي ──
   const hemi = new THREE.HemisphereLight(0x2a2140, 0x120a06, 0.55);
@@ -256,10 +256,10 @@ async function start() {
         'uniform sampler2D map; uniform vec3 uGold; varying vec2 vUv;',
         'void main(){',
         '  vec4 c = texture2D(map, vUv);',
-        '  vec2 q = abs(vUv - 0.5) / 0.5;',
-        '  float edge = max(q.x, q.y * 0.94);',
-        '  float a = smoothstep(1.0, 0.55, edge);',
-        '  a *= smoothstep(0.0, 0.10, vUv.y);',
+        '  vec2 q = (vUv - vec2(0.5, 0.44)) / vec2(0.40, 0.46);',
+        '  float edge = length(q);',
+        '  float a = smoothstep(1.0, 0.42, edge);',
+        '  a *= smoothstep(0.02, 0.16, vUv.y);',
         '  vec3 col = c.rgb;',
         '  col *= mix(0.86, 1.10, smoothstep(0.0, 0.85, vUv.y));',
         '  col += uGold * smoothstep(0.72, 1.0, edge) * 0.22;',
@@ -321,15 +321,15 @@ async function start() {
     new THREE.CylinderGeometry(0.34, 0.40, 0.40, 24),
     new THREE.MeshStandardMaterial({ color: 0x14121a, roughness: 0.55, metalness: 0.45 })
   );
-  plinth.position.set(-1.14, 0.20, 0.55);
+  plinth.position.set(-1.02, 0.20, 0.35);
   plinth.castShadow = true; plinth.receiveShadow = true;
   root.add(plinth);
 
   const props = [];
   const jobs = [
-    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.54, { x: 1.02, y: 0, z: 1.25 }, 0)),
-    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.80, { x: -1.14, y: 0.40, z: 0.55 }, 0)),
-    loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 5.4, { x: 0.1, y: 0, z: -3.3 }, 0.42))
+    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.50, { x: 0.92, y: 0, z: 0.80 }, 0)),
+    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.80, { x: -1.02, y: 0.40, z: 0.35 }, 0)),
+    loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 4.6, { x: 0.15, y: 0, z: -2.7 }, 0.42))
   ];
   for (const j of jobs) { try { const p = await j; if (p) props.push(p); } catch (e) {} }
 
@@ -372,7 +372,7 @@ async function start() {
 
     const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.53;
     const avail = Math.max(200, Math.min(copyTop - 6, h * 0.74));
-    const targetH = avail * 0.94;
+    const targetH = avail * 0.90;
     let s = root.scale.x || 1;
     let ry = root.position.y;
     for (let i = 0; i < 5; i++) {
@@ -460,10 +460,10 @@ async function start() {
     cy += (ty - cy) * 0.05;
 
     // حركة كاميرا بطيئة + بارالاكس، زي كاميرا بتلف حوالين المشهد
-    camera.position.z = 9.4 + Math.sin(time * 0.20) * 0.30;
+    camera.position.z = 9.2 + Math.sin(time * 0.20) * 0.30;
     camera.position.x = cx * 0.55;
-    camera.position.y = 2.05 - cy * 0.16 + Math.sin(time * 0.14) * 0.03;
-    camera.lookAt(0, 1.55, 0);
+    camera.position.y = 2.35 - cy * 0.16 + Math.sin(time * 0.14) * 0.03;
+    camera.lookAt(0, 1.35, 0);
     root.rotation.y = cx * 0.09;
     root.rotation.x = -cy * 0.02;
 
