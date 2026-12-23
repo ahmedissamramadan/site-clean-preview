@@ -348,6 +348,15 @@
     world.add(dust);
 
     const copyEl = document.querySelector('.hero-in');
+    let worldBox = null;
+    function computeWorldBox() {
+      const py = world.position.y, sc = world.scale.x;
+      world.position.y = 0; world.scale.setScalar(1); world.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(portrait);
+      orbit.children.forEach((c) => b.expandByObject(c));
+      world.position.y = py; world.scale.setScalar(sc); world.updateMatrixWorld(true);
+      return b;
+    }
     function resize() {
       const r = stage.getBoundingClientRect();
       const w = Math.max(1, r.width), h = Math.max(1, r.height);
@@ -355,16 +364,24 @@
       camera.aspect = w / h;
       camera.fov = w < 760 ? 56 : 44;
       camera.updateProjectionMatrix();
-      // نرفع المشهد لفوق عشان النص تحته، ونحسبها من مكان النص نفسه
-      let oy = 1.86;
-      if (w >= 760) {
-        const visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
-        const pxPer = h / visH;
-        const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.56;
-        oy = 2.0 - (Math.max(170, copyTop) - 14 - h / 2) / pxPer + 0.15;
-        oy = Math.max(0.3, Math.min(2.4, oy));
+      const visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      const pxPer = h / visH;
+      // الموبايل: توزيعة ثابتة اتظبطت على ٣٩٠ بكسل
+      if (w < 760) {
+        world.scale.setScalar(1);
+        world.position.y = 1.86;
+        return;
       }
-      world.position.y = oy;
+      // الشاشات الواسعة: نصغّر ونرفع المشهد كله بحيث يقف فوق النص بالظبط
+      if (!worldBox) worldBox = computeWorldBox();
+      const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.55;
+      const bandTop = 10;
+      const bandBottom = Math.max(bandTop + 200, Math.min(copyTop - 14, h * 0.74));
+      const boxH = Math.max(0.5, worldBox.max.y - worldBox.min.y);
+      const s = Math.max(0.45, Math.min(1.05, (bandBottom - bandTop) / (boxH * pxPer)));
+      world.scale.setScalar(s);
+      const midWorld = (h / 2 - (bandTop + bandBottom) / 2) / pxPer;
+      world.position.y = midWorld - ((worldBox.max.y + worldBox.min.y) / 2) * s;
     }
     resize();
     addEventListener('resize', resize, { passive: true });
