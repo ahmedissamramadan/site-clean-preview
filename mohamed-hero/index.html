@@ -31,7 +31,7 @@
   .fade{position:absolute; inset:0; pointer-events:none; z-index:1;
     background:
       linear-gradient(180deg, rgba(7,7,10,.55) 0%, rgba(7,7,10,.06) 14%, rgba(7,7,10,0) 28%,
-                      rgba(7,7,10,.30) 46%, rgba(7,7,10,.88) 60%, var(--ink) 72%),
+                      rgba(7,7,10,.18) 50%, rgba(7,7,10,.82) 64%, var(--ink) 76%),
       radial-gradient(85% 60% at 50% 26%, transparent 42%, rgba(7,7,10,.62) 100%)}
   .hero-in{position:relative; z-index:2; width:min(680px,100%); margin:auto auto 0; text-align:center;
     padding:0 18px max(34px, env(safe-area-inset-bottom))}
@@ -52,6 +52,18 @@
   .facts{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; list-style:none; padding:0; margin:20px 0 0}
   .facts li{font-size:12.5px; color:#d3ccc6; border:1px solid var(--line); background:rgba(18,18,26,.55);
     padding:7px 12px; border-radius:999px; backdrop-filter:blur(6px)}
+  .board{position:absolute; z-index:2; inset-inline:0; top:max(10px, env(safe-area-inset-top)); margin:auto;
+    width:min(340px,calc(100% - 32px)); display:flex; align-items:center; justify-content:space-between; gap:6px;
+    padding:6px 10px; border-radius:11px; font-size:11.5px; letter-spacing:.02em; color:#efe7d8;
+    background:linear-gradient(180deg,rgba(20,16,26,.86),rgba(10,9,14,.9));
+    border:1px solid rgba(233,194,92,.28); box-shadow:0 10px 30px rgba(0,0,0,.45); backdrop-filter:blur(6px)}
+  .board-live{display:inline-flex; align-items:center; gap:5px; color:#ff8f9c; font-size:10.5px}
+  .board-live i{width:6px; height:6px; border-radius:50%; background:#e11d3a; box-shadow:0 0 8px #e11d3a; animation:blink 1.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .board-team{color:#cfc7bd; font-weight:600}
+  .board-score{font-weight:800; color:var(--gold-soft); letter-spacing:.08em}
+  .board-score em{font-style:normal; opacity:.55; margin:0 1px}
+  .board-clock{font-variant-numeric:tabular-nums; color:#8e8780; font-size:10.5px}
   .tilt-note{position:absolute; bottom:10px; inset-inline:0; z-index:2; text-align:center; font-size:11px; color:#6f6964}
   .credits{position:relative; z-index:2; text-align:center; font-size:10.5px; line-height:1.7; color:#5d5752;
     padding:0 18px 22px; margin:0}
@@ -75,6 +87,14 @@
     <canvas id="h3d"></canvas>
     <img class="hero-fallback" id="heroFallback" src="assets/hero-fallback.webp" alt="" width="900" height="1200" decoding="async">
     <div class="fade"></div>
+  </div>
+
+  <div class="board" aria-hidden="true">
+    <span class="board-live"><i></i>بث مباشر</span>
+    <span class="board-team">محمد</span>
+    <span class="board-score">٠ <em>:</em> ٠</span>
+    <span class="board-team">الضيوف</span>
+    <span class="board-clock">٤٥:٠٠</span>
   </div>
 
   <div class="spacer"></div>
@@ -163,8 +183,8 @@ async function start() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
-  camera.position.set(0, 2.35, 9.2);
-  camera.lookAt(0, 1.02, 0);
+  camera.position.set(0, 1.75, 8.4);
+  camera.lookAt(0, 1.30, 0);
 
   // ── إضاءة: كشاف ملعب ليلي واحد + ريم أحمر + فيل ذهبي ──
   const hemi = new THREE.HemisphereLight(0x2a2140, 0x120a06, 0.55);
@@ -215,7 +235,7 @@ async function start() {
     new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.88, metalness: 0.05, color: 0xdcecd6 })
   );
   pitch.rotation.x = -Math.PI / 2;
-  pitch.position.z = -14;
+  pitch.position.z = -12; pitch.position.y = -1.55;
   pitch.receiveShadow = true;
   scene.add(pitch);
 
@@ -321,17 +341,31 @@ async function start() {
     new THREE.CylinderGeometry(0.34, 0.40, 0.40, 24),
     new THREE.MeshStandardMaterial({ color: 0x14121a, roughness: 0.55, metalness: 0.45 })
   );
-  plinth.position.set(-1.02, 0.20, 0.35);
-  plinth.castShadow = true; plinth.receiveShadow = true;
-  root.add(plinth);
+  plinth.visible = false;
 
   const props = [];
   const jobs = [
-    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.46, { x: 0.95, y: 0, z: 0.45 }, 0)),
-    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.80, { x: -1.02, y: 0.40, z: 0.35 }, 0)),
-    loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 4.6, { x: 0.15, y: 0, z: -2.7 }, 0.42))
+    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.34, { x: 1.55, y: 1.39, z: 1.05 }, 0)),
+    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.52, { x: -1.75, y: 1.39, z: 0.95 }, 0)),
+    loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 5.2, { x: 1.2, y: -1.55, z: -6.2 }, 0.35))
   ];
   for (const j of jobs) { try { const p = await j; if (p) props.push(p); } catch (e) {} }
+
+  // ── كابينة التعليق: ديسك أمامه، والنص على واجهته ──
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x141019, roughness: 0.42, metalness: 0.55 });
+  const deskTopMat = new THREE.MeshStandardMaterial({ color: 0x2a2030, roughness: 0.3, metalness: 0.7 });
+  const desk = new THREE.Group();
+  const deskBody = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.5, 1.5), deskMat);
+  deskBody.position.set(0, 0.55, 1.15);
+  deskBody.castShadow = true; deskBody.receiveShadow = true;
+  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.12, 1.9), deskTopMat);
+  deskTop.position.set(0, 1.33, 1.15);
+  deskTop.castShadow = true; deskTop.receiveShadow = true;
+  const deskEdge = new THREE.Mesh(new THREE.BoxGeometry(7.62, 0.035, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0xe9c25c, emissive: 0xe9c25c, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.6 }));
+  deskEdge.position.set(0, 1.395, 2.08);
+  desk.add(deskBody, deskTop, deskEdge);
+  root.add(desk);
 
   // ── غبار خفيف في نور الكشاف ──
   const dustN = isPhone ? 26 : 60;
@@ -372,8 +406,8 @@ async function start() {
 
     const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.53;
     const avail = Math.max(200, Math.min(copyTop - 6, h * 0.74));
-    const targetFeet = avail - Math.min(130, avail * 0.24);
-    const targetH = targetFeet - Math.max(24, avail * 0.05);
+    const targetFeet = avail * 0.66;
+    const targetH = targetFeet * 0.96;
     let s = root.scale.x || 1;
     let ry = root.position.y;
     for (let i = 0; i < 5; i++) {
@@ -461,10 +495,10 @@ async function start() {
     cy += (ty - cy) * 0.05;
 
     // حركة كاميرا بطيئة + بارالاكس، زي كاميرا بتلف حوالين المشهد
-    camera.position.z = 9.2 + Math.sin(time * 0.20) * 0.30;
+    camera.position.z = 8.4 + Math.sin(time * 0.20) * 0.22;
     camera.position.x = cx * 0.55;
-    camera.position.y = 2.35 - cy * 0.16 + Math.sin(time * 0.14) * 0.03;
-    camera.lookAt(0, 1.02, 0);
+    camera.position.y = 1.75 - cy * 0.10 + Math.sin(time * 0.14) * 0.03;
+    camera.lookAt(0, 1.30, 0);
     root.rotation.y = cx * 0.09;
     root.rotation.x = -cy * 0.02;
 
