@@ -384,7 +384,7 @@ async function start() {
       const hp = Math.max(1, feet - head);
       s *= targetH / hp;
       s = Math.max(0.05, Math.min(6, s));
-      ry += (avail - feet) / pxPer;
+      ry += (feet - avail) / pxPer;
     }
     root.scale.setScalar(s);
     root.position.y = ry;
