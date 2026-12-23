@@ -312,21 +312,24 @@
       return g;
     }
 
+    const isPhone = window.innerWidth < 760;
     const orbit = new THREE.Group();
-    orbit.rotation.x = 1.02;
+    orbit.rotation.x = isPhone ? 0.42 : 1.02;
     orbit.rotation.z = -0.05;
     world.add(orbit);
 
     const allMakers = [makeCup, makeBall, makeStadium, makeWhistle, makeMic, makeScarf];
     const makers = window.innerWidth < 760 ? [makeCup, makeBall, makeStadium, makeMic] : allMakers;
     const items = [];
-    const RAD = window.innerWidth < 760 ? 2.25 : 3.15;
+    const RAD = isPhone ? 1.62 : 3.15;
+    const RADY = isPhone ? 2.0 : 0.72;
     makers.forEach((mk, i) => {
       const holder = new THREE.Group();
       const a = (i / makers.length) * Math.PI * 2;
-      holder.position.set(Math.cos(a) * RAD, Math.sin(a * 1.25) * 0.72, Math.sin(a) * RAD);
+      if (isPhone) holder.position.set(Math.cos(a) * RAD, Math.sin(a) * RADY, Math.sin(a) * RAD * 0.5);
+      else holder.position.set(Math.cos(a) * RAD, Math.sin(a * 1.25) * 0.72, Math.sin(a) * RAD);
       const obj = mk();
-      obj.scale.multiplyScalar(window.innerWidth < 760 ? 0.62 : 1);
+      obj.scale.multiplyScalar(isPhone ? 0.36 : 1);
       obj.rotation.set(0.2, a * 0.6, 0.1);
       holder.add(obj);
       orbit.add(holder);
@@ -366,10 +369,15 @@
       camera.updateProjectionMatrix();
       const visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
       const pxPer = h / visH;
-      // الموبايل: توزيعة ثابتة اتظبطت على ٣٩٠ بكسل
+      // الموبايل: نحسب المساحة من فوق الشيب لحد أول السطور، وندخل المشهد كله جواها
       if (w < 760) {
-        world.scale.setScalar(1);
-        world.position.y = 1.86;
+        const chipTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.53;
+        const Rx = 1.62, Ry = 2.0, propR = 0.42;
+        const s = Math.max(0.5, Math.min(1, (w / 2 - 10) / ((Rx + propR) * pxPer)));
+        world.scale.setScalar(s);
+        const want = chipTop - 20 - (Ry + propR) * s * pxPer;
+        const centerScreen = Math.max(14 + cardH * s * pxPer / 2, Math.min(want, h / 2 - 8));
+        world.position.y = Math.max(0, (h / 2 - centerScreen) / pxPer);
         return;
       }
       // الشاشات الواسعة: نصغّر ونرفع المشهد كله بحيث يقف فوق النص بالظبط
