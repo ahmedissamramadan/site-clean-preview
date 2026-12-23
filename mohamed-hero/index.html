@@ -387,6 +387,22 @@
     }
 
     let visible = true, onScreen = true, raf = 0, last = 0;
+    // لو الجهاز مش قادر، نقلل الشغل تلقائيًا بدل ما نسيب الصفحة تتقطع
+    let probeFrames = 0, probeStart = 0, tuned = false, degraded = false;
+    function tune(now) {
+      if (tuned) return;
+      if (!probeStart) { probeStart = now; return; }
+      probeFrames++;
+      if (probeFrames < 45) return;
+      tuned = true;
+      const avg = (now - probeStart) / probeFrames;
+      if (avg > 34) {
+        degraded = true;
+        items.slice(3).forEach((it) => { it.obj.visible = false; });
+        renderer.setPixelRatio(Math.max(0.6, dpr * 0.78));
+        resize();
+      }
+    }
     const targetMs = window.innerWidth < 760 ? 1000 / 30 : (lowPower ? 1000 / 45 : 1000 / 60);
 
     function loop(t) {
@@ -417,6 +433,7 @@
       }
       renderer.render(scene, camera);
       if (window.__hero3d) window.__hero3d.frames++;
+      tune(t);
     }
 
     function updateRun() {
@@ -441,6 +458,7 @@
 
     window.__hero3d = {
       ready: true, dpr, lowPower, frames: 0,
+      get degraded() { return degraded; },
       measure(ms) {
         return new Promise((res) => {
           const f0 = window.__hero3d.frames, t0 = performance.now();
