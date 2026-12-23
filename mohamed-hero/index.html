@@ -173,7 +173,7 @@ async function start() {
   const key = new THREE.DirectionalLight(0xffd9a6, 3.1);
   key.position.set(-2.6, 6.2, 4.2);
   key.castShadow = true;
-  key.shadow.mapSize.set(isPhone ? 1024 : 2048, isPhone ? 1024 : 2048);
+  key.shadow.mapSize.set(isPhone ? 512 : 1024, isPhone ? 512 : 1024);
   key.shadow.camera.left = -5; key.shadow.camera.right = 5;
   key.shadow.camera.top = 5; key.shadow.camera.bottom = -2;
   key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
@@ -366,6 +366,7 @@ async function start() {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
     const visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
     pxPer = h / visH;
 
@@ -388,6 +389,7 @@ async function start() {
     root.scale.setScalar(s);
     root.position.y = ry;
     root.updateMatrixWorld(true);
+    window.__fit = { s: +s.toFixed(3), ry: +ry.toFixed(3), feet: Math.round(toPx(footA.position)), head: Math.round(toPx(headA.position)) };
   }
   fit();
   addEventListener('resize', fit, { passive: true });
@@ -445,6 +447,7 @@ async function start() {
   }
 
   const t0 = performance.now();
+  let frameNo = 0;
   function loop(t) {
     raf = requestAnimationFrame(loop);
     if (!visible || !onScreen) return;
@@ -470,6 +473,7 @@ async function start() {
       portrait.position.y = PORTRAIT_H / 2 + Math.sin(time * 0.65) * 0.012;
     }
 
+    if (frameNo++ === 2) { renderer.shadowMap.autoUpdate = false; }
     const rt0 = performance.now();
     renderer.render(scene, camera);
     renderCost += performance.now() - rt0; renderCount++;
