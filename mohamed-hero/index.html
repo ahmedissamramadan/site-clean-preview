@@ -183,8 +183,8 @@ async function start() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
-  camera.position.set(0, 1.75, 8.4);
-  camera.lookAt(0, 1.30, 0);
+  camera.position.set(0, 2.05, 9.0);
+  camera.lookAt(0, 1.15, 0);
 
   // ── إضاءة: كشاف ملعب ليلي واحد + ريم أحمر + فيل ذهبي ──
   const hemi = new THREE.HemisphereLight(0x2a2140, 0x120a06, 0.55);
@@ -345,8 +345,8 @@ async function start() {
 
   const props = [];
   const jobs = [
-    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.34, { x: 1.55, y: 1.39, z: 1.05 }, 0)),
-    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.52, { x: -1.75, y: 1.39, z: 0.95 }, 0)),
+    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.34, { x: 1.45, y: 0.91, z: 1.55 }, 0)),
+    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.52, { x: -1.62, y: 0.91, z: 1.45 }, 0)),
     loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 5.2, { x: 1.2, y: -1.55, z: -6.2 }, 0.35))
   ];
   for (const j of jobs) { try { const p = await j; if (p) props.push(p); } catch (e) {} }
@@ -355,15 +355,15 @@ async function start() {
   const deskMat = new THREE.MeshStandardMaterial({ color: 0x141019, roughness: 0.42, metalness: 0.55 });
   const deskTopMat = new THREE.MeshStandardMaterial({ color: 0x2a2030, roughness: 0.3, metalness: 0.7 });
   const desk = new THREE.Group();
-  const deskBody = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.5, 1.5), deskMat);
-  deskBody.position.set(0, 0.55, 1.15);
+  const deskBody = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.95, 1.4), deskMat);
+  deskBody.position.set(0, 0.32, 1.75);
   deskBody.castShadow = true; deskBody.receiveShadow = true;
-  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.12, 1.9), deskTopMat);
-  deskTop.position.set(0, 1.33, 1.15);
+  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.11, 1.8), deskTopMat);
+  deskTop.position.set(0, 0.85, 1.75);
   deskTop.castShadow = true; deskTop.receiveShadow = true;
   const deskEdge = new THREE.Mesh(new THREE.BoxGeometry(7.62, 0.035, 0.06),
     new THREE.MeshStandardMaterial({ color: 0xe9c25c, emissive: 0xe9c25c, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.6 }));
-  deskEdge.position.set(0, 1.395, 2.08);
+  deskEdge.position.set(0, 0.91, 2.62);
   desk.add(deskBody, deskTop, deskEdge);
   root.add(desk);
 
@@ -406,8 +406,8 @@ async function start() {
 
     const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.53;
     const avail = Math.max(200, Math.min(copyTop - 6, h * 0.74));
-    const targetFeet = avail * 0.66;
-    const targetH = targetFeet * 0.96;
+    const targetFeet = avail * 0.58;
+    const targetH = targetFeet * 0.90;
     let s = root.scale.x || 1;
     let ry = root.position.y;
     for (let i = 0; i < 5; i++) {
@@ -495,10 +495,10 @@ async function start() {
     cy += (ty - cy) * 0.05;
 
     // حركة كاميرا بطيئة + بارالاكس، زي كاميرا بتلف حوالين المشهد
-    camera.position.z = 8.4 + Math.sin(time * 0.20) * 0.22;
+    camera.position.z = 9.0 + Math.sin(time * 0.20) * 0.22;
     camera.position.x = cx * 0.55;
-    camera.position.y = 1.75 - cy * 0.10 + Math.sin(time * 0.14) * 0.03;
-    camera.lookAt(0, 1.30, 0);
+    camera.position.y = 2.05 - cy * 0.10 + Math.sin(time * 0.14) * 0.03;
+    camera.lookAt(0, 1.15, 0);
     root.rotation.y = cx * 0.09;
     root.rotation.x = -cy * 0.02;
 
