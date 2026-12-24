@@ -137,7 +137,13 @@ const SHOTS = {
   wide:  { d: 4.30, fov: 68, camY: 1.46, lookY: 1.14, lookZ: -34, desk: 1.0 },
 };
 const shotName = new URLSearchParams(location.search).get('shot') || 'mid';
-const S = SHOTS[shotName] || SHOTS.mid;
+const S = { ...(SHOTS[shotName] || SHOTS.mid) };
+// على الشاشات العريضة القصيرة (لابتوب 1280×720) نقرّب الكاميرا ونرفعها شوية
+// عشان سطح الديسك يفضل باين ومتبلعش تحته شريط اللوَر ثيرد
+const wideK = Math.max(0, innerWidth / Math.max(1, innerHeight) - 1.45);
+// ميل بسيط لتحت على الشاشات القصيرة: يرفع الكادر لفوق عشان الديسك
+// يبان فوق شريط اللوَر ثيرد بدل ما يتبلع تحته
+const tiltDown = Math.min(0.09, wideK * 0.20);
 
 const P = {
   portraitZ: -2.6, portraitH: 1.72, portraitCY: 1.20,
@@ -162,6 +168,7 @@ scene.fog = new THREE.FogExp2(0x0a121c, 0.0042);
 const camera = new THREE.PerspectiveCamera(S.fov, 1, 0.05, 500);
 camera.position.set(0, S.camY, P.portraitZ + S.d);
 camera.lookAt(0, S.lookY, S.lookZ);
+if (tiltDown) camera.rotateX(-tiltDown);
 
 scene.add(new THREE.HemisphereLight(0x9db4d4, 0x101c14, 0.62));
 const key = new THREE.DirectionalLight(0xfff6ea, 3.2);
@@ -452,6 +459,7 @@ function frame() {
     camera.position.x = Math.sin(t * 0.17) * 0.05 * S.d;
     camera.position.y = S.camY + Math.sin(t * 0.24) * 0.012;
     camera.lookAt(camera.position.x * 0.3, S.lookY, S.lookZ);
+    if (tiltDown) camera.rotateX(-tiltDown);
   }
   const a = performance.now();
   renderer.render(scene, camera);
