@@ -1,533 +1,403 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>عالم محمد — تجربة ثلاثية الأبعاد</title>
-<meta name="theme-color" content="#07070a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عالم محمد — كابينة التعليق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ink:#07070a; --card:#12121a; --line:rgba(255,255,255,.09);
-    --red:#c8102e; --red-deep:#7a0a1b; --gold:#e9c25c; --gold-soft:#f6e2a6;
-    --paper:#f7f3ea; --muted:#a9a2a0;
-    --font-ar:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Naskh Arabic",Arial,sans-serif;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:
-      radial-gradient(120% 70% at 50% 6%, rgba(233,194,92,.10), transparent 62%),
-      var(--ink);
-    color:var(--paper); font-family:var(--font-ar); -webkit-font-smoothing:antialiased;
-    min-height:100vh; overflow-x:hidden;
-  }
-  .hero{position:relative; min-height:100svh; display:flex; flex-direction:column; isolation:isolate}
-  .stage{position:absolute; inset:0; z-index:0; overflow:hidden}
-  #h3d{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y}
-  .hero-fallback{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 24%; display:none}
-  .no3d .hero-fallback{display:block}
-  .no3d #h3d{display:none}
-  /* سكاف يخلّي النص مقروء دايمًا، ويسيب الصورة تنام في الظلام */
-  .fade{position:absolute; inset:0; pointer-events:none; z-index:1;
-    background:
-      linear-gradient(180deg, rgba(7,7,10,.55) 0%, rgba(7,7,10,.06) 14%, rgba(7,7,10,0) 28%,
-                      rgba(7,7,10,.18) 50%, rgba(7,7,10,.82) 64%, var(--ink) 76%),
-      radial-gradient(85% 60% at 50% 26%, transparent 42%, rgba(7,7,10,.62) 100%)}
-  .hero-in{position:relative; z-index:2; width:min(680px,100%); margin:auto auto 0; text-align:center;
-    padding:0 18px max(34px, env(safe-area-inset-bottom))}
-  .kicker{display:inline-block; font-size:13px; letter-spacing:.06em; color:var(--gold-soft);
-    border:1px solid rgba(233,194,92,.34); background:rgba(233,194,92,.08); padding:7px 14px; border-radius:999px;
-    backdrop-filter:blur(4px)}
-  h1{margin:12px 0 10px; font-size:clamp(40px,12.5vw,84px); line-height:1.02; letter-spacing:-.01em;
-    background:linear-gradient(180deg,#fff 8%,var(--gold-soft) 52%,var(--gold) 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    filter:drop-shadow(0 6px 34px rgba(233,194,92,.20))}
-  .lead{margin:0 auto 16px; max-width:36ch; font-size:clamp(14px,3.6vw,17px); line-height:1.8; color:#e9e3db}
-  .btn-main{display:inline-flex; align-items:center; justify-content:center; min-width:186px; min-height:54px;
-    padding:0 30px; border:0; border-radius:16px; font:inherit; font-size:18px; font-weight:700; color:#1a0d0f;
-    background:linear-gradient(180deg,var(--gold-soft),var(--gold)); cursor:pointer; text-decoration:none;
-    box-shadow:0 16px 38px rgba(233,194,92,.26), inset 0 1px 0 rgba(255,255,255,.55)}
-  .btn-main:active{transform:translateY(1px)}
-  .hint{margin:13px 0 0; font-size:13px; color:var(--muted)}
-  .facts{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; list-style:none; padding:0; margin:20px 0 0}
-  .facts li{font-size:12.5px; color:#d3ccc6; border:1px solid var(--line); background:rgba(18,18,26,.55);
-    padding:7px 12px; border-radius:999px; backdrop-filter:blur(6px)}
-  .board{position:absolute; z-index:2; inset-inline:0; top:max(10px, env(safe-area-inset-top)); margin:auto;
-    width:min(340px,calc(100% - 32px)); display:flex; align-items:center; justify-content:space-between; gap:6px;
-    padding:6px 10px; border-radius:11px; font-size:11.5px; letter-spacing:.02em; color:#efe7d8;
-    background:linear-gradient(180deg,rgba(20,16,26,.86),rgba(10,9,14,.9));
-    border:1px solid rgba(233,194,92,.28); box-shadow:0 10px 30px rgba(0,0,0,.45); backdrop-filter:blur(6px)}
-  .board-live{display:inline-flex; align-items:center; gap:5px; color:#ff8f9c; font-size:10.5px}
-  .board-live i{width:6px; height:6px; border-radius:50%; background:#e11d3a; box-shadow:0 0 8px #e11d3a; animation:blink 1.6s infinite}
-  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-  .board-team{color:#cfc7bd; font-weight:600}
-  .board-score{font-weight:800; color:var(--gold-soft); letter-spacing:.08em}
-  .board-score em{font-style:normal; opacity:.55; margin:0 1px}
-  .board-clock{font-variant-numeric:tabular-nums; color:#8e8780; font-size:10.5px}
-  .tilt-note{position:absolute; bottom:10px; inset-inline:0; z-index:2; text-align:center; font-size:11px; color:#6f6964}
-  .credits{position:relative; z-index:2; text-align:center; font-size:10.5px; line-height:1.7; color:#5d5752;
-    padding:0 18px 22px; margin:0}
-  .credits a{color:#7b746e; text-decoration:none; border-bottom:1px solid rgba(123,116,110,.35)}
-  .spacer{height:min(56svh,470px)}
-  @media (min-width:900px){
-    .spacer{height:min(54svh,480px)}
-    .hero-in{margin-bottom:4vh}
-    .hero-fallback{object-position:center 30%}
-    .fade{background:
-      linear-gradient(180deg, rgba(7,7,10,.60) 0%, rgba(7,7,10,.06) 18%, rgba(7,7,10,0) 34%,
-                      rgba(7,7,10,.50) 48%, rgba(7,7,10,.95) 60%, var(--ink) 72%),
-      radial-gradient(70% 62% at 50% 26%, transparent 40%, rgba(7,7,10,.60) 100%)}
-  }
-  @media (prefers-reduced-motion: reduce){ .tilt-note{display:none} }
+:root{
+  --ink:#07070a; --ink-2:#0d0c12;
+  --red:#c8102e; --red-deep:#7a0a1b; --red-glow:rgba(200,16,46,.45);
+  --gold:#e9c25c; --gold-soft:#f6e2a6; --gold-glow:rgba(233,194,92,.35);
+  --paper:#f7f3ea; --muted:#a9a2a0;
+  --line:rgba(233,194,92,.22);
+  --font-ar:"Cairo","Tajawal","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ink);color:var(--paper);
+  font-family:var(--font-ar);-webkit-font-smoothing:antialiased}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+.stage{position:absolute;inset:0;z-index:0;overflow:hidden}
+#h3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.hero-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center 22%;display:none}
+.no3d .hero-fallback{display:block}
+.no3d #h3d{display:none}
+.grade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,7,10,.72) 0%,rgba(7,7,10,.10) 18%,rgba(7,7,10,0) 34%,
+    rgba(7,7,10,.35) 58%,rgba(7,7,10,.88) 78%,var(--ink) 92%)}
+
+/* شريط البث */
+.board{position:relative;z-index:3;margin:max(10px,env(safe-area-inset-top)) auto 0;
+  width:min(360px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:7px 12px;border-radius:12px;font-size:11.5px;color:#efe7d8;
+  background:linear-gradient(180deg,rgba(20,16,26,.86),rgba(10,9,14,.9));
+  border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.board-live{display:inline-flex;align-items:center;gap:5px;color:#ff8f9c;font-size:10.5px;font-weight:600}
+.board-live i{width:6px;height:6px;border-radius:50%;background:#e11d3a;box-shadow:0 0 8px #e11d3a;
+  animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.board-name{font-weight:800;color:var(--gold-soft);letter-spacing:.01em}
+.board-score{font-weight:800;color:var(--gold-soft);letter-spacing:.10em}
+.board-score em{font-style:normal;opacity:.5;margin:0 2px}
+.board-clock{font-variant-numeric:tabular-nums;color:#8e8780;font-size:10.5px}
+
+/* اللوحة السفلية: شريط بث رفيع، مش كارت */
+.hero-in{position:relative;z-index:2;margin:auto auto 0;width:min(620px,100%);
+  padding:0 14px max(14px,env(safe-area-inset-bottom))}
+.lower-third{position:relative;display:flex;align-items:stretch;gap:9px;text-align:start;
+  padding:9px 12px 10px 10px;
+  background:linear-gradient(100deg,rgba(12,10,17,.94) 0%,rgba(12,10,17,.72) 66%,rgba(12,10,17,.28) 100%);
+  border-top:1px solid rgba(233,194,92,.30);
+  border-bottom:1px solid rgba(255,255,255,.05);
+  box-shadow:0 -10px 34px rgba(0,0,0,.55)}
+.lt-bar{width:3px;border-radius:3px;flex:0 0 auto;
+  background:linear-gradient(180deg,var(--gold-soft),var(--gold) 52%,var(--red) 100%);
+  box-shadow:0 0 14px var(--gold-glow)}
+.lt-body{min-width:0;flex:1}
+.lt-kicker{margin:0 0 1px;font-size:9.5px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.lower-third h1{margin:0;font-size:clamp(21px,6.6vw,30px);line-height:1.12;font-weight:900;
+  background:linear-gradient(180deg,#fff 12%,var(--gold-soft) 62%,var(--gold) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lt-sub{margin:2px 0 0;font-size:clamp(11px,3.1vw,13px);line-height:1.5;color:#cbc4bb;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cta{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;
+  border:0;border-radius:10px;text-decoration:none;font-family:inherit;font-size:14px;font-weight:800;
+  color:#1a0d0f;background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+  box-shadow:0 10px 24px rgba(233,194,92,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.hint{margin:9px 0 0;text-align:center;font-size:11.5px;color:#79736e}
+.credits{position:relative;z-index:2;margin:0;padding:10px 18px 14px;text-align:center;
+  font-size:10px;line-height:1.6;color:#57514d}
+.credits a{color:#756e69;text-decoration:none;border-bottom:1px solid rgba(117,110,105,.35)}
+
+@media (min-width:900px){
+  .hero-in{width:min(760px,100%);padding-bottom:26px}
+  .lower-third{padding:12px 16px 13px 14px}
+  .lower-third h1{font-size:34px}
+  .lt-sub{font-size:14px}
+  .cta{min-height:46px;font-size:15px}
+  .credits{padding-bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){ .hint{display:none} .board-live i{animation:none} }
+
 </style>
-</head>
-<body>
-<section class="hero" id="hero">
-  <div class="stage" id="stage" aria-hidden="true">
-    <canvas id="h3d"></canvas>
-    <img class="hero-fallback" id="heroFallback" src="assets/hero-fallback.webp" alt="" width="900" height="1200" decoding="async">
-    <div class="fade"></div>
-  </div>
-
-  <div class="board" aria-hidden="true">
-    <span class="board-live"><i></i>بث مباشر</span>
-    <span class="board-team">محمد</span>
-    <span class="board-score">٠ <em>:</em> ٠</span>
-    <span class="board-team">الضيوف</span>
-    <span class="board-clock">٤٥:٠٠</span>
-  </div>
-
-  <div class="spacer"></div>
-
-  <div class="hero-in">
-    <span class="kicker">ألعاب كورة بالعربي</span>
-    <h1>عالم محمد</h1>
-    <p class="lead">أنا محمد، ودي ٤٤ لعبة كورة عملتها بنفسي. كلها بتفتح في المتصفح على طول: من غير تحميل، ومن غير حساب، ومن غير ما تسيب رقمك.</p>
-    <a class="btn-main" href="#games">العب</a>
-    <p class="hint">اختار أي لعبة من تحت وهتلعب في ثانية.</p>
-    <ul class="facts">
-      <li>٤٤ لعبة</li>
-      <li>من غير تحميل</li>
-      <li>تشتغل على الموبايل</li>
-      <li>بالعربي</li>
-    </ul>
-  </div>
-
-  <p class="tilt-note" id="tiltNote">حرّك الموبايل أو الماوس — المشهد بيتحرك معاك</p>
-  <p class="credits" id="credits">
-    مجسمات الملعب: Soccer goal و Soccer ball لـ Poly by Google (CC BY 3.0)، الكأس لـ CreativeTrio (CC0)، من
-    <a href="https://poly.pizza/" rel="noopener">Poly Pizza</a>
-  </p>
-</section>
-
-<script type="importmap">
-{"imports":{
+<script type="importmap">{"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-}}
-</script>
+}}</script>
+</head>
+<body>
+<section class="hero">
+  <div class="stage" id="stage">
+    <canvas id="h3d"></canvas>
+    <img class="hero-fallback" id="fallback" src="assets/hero-fallback.webp" alt="محمد في كابينة التعليق">
+    <div class="grade" aria-hidden="true"></div>
+  </div>
 
+  <!-- شريط البث: نفس لغة الصفحة -->
+  <div class="board" id="board">
+    <span class="board-live"><i></i> بث مباشر</span>
+    <span class="board-name">محمد</span>
+    <span class="board-score">٠ <em>:</em> ٠</span>
+    <span class="board-clock" id="clock">٤٥:٠٠</span>
+  </div>
+
+  <div class="hero-in">
+    <div class="lower-third" id="lowerThird">
+      <div class="lt-bar" aria-hidden="true"></div>
+      <div class="lt-body">
+        <p class="lt-kicker">كابينة التعليق</p>
+        <h1>عالم محمد</h1>
+        <p class="lt-sub">معلّق كورة، وصانع ٤٤ لعبة كورة بالعربي</p>
+      </div>
+    </div>
+    <a class="cta" href="#games">ادخل الملعب</a>
+    <p class="hint">حرّك الموبايل أو الماوس — الكاميرا بتتحرك معاك</p>
+  </div>
+
+  <p class="credits">مجسمات: Soccer goal و Soccer ball لـ Poly by Google (CC BY 3.0) — الكأس لـ CreativeTrio (CC0)، من <a href="https://poly.pizza" rel="noopener">Poly Pizza</a></p>
+</section>
 <script type="module">
+import * as THREE from 'three';
+
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('h3d');
-const note = document.getElementById('tiltNote');
-const copyEl = document.querySelector('.hero-in');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const qs = new URLSearchParams(location.search);
-const forceNo = qs.get('no3d') === '1';
-const force3d = qs.get('force3d') === '1';
 const isPhone = innerWidth < 760;
 
-function fallback() {
-  document.body.classList.add('no3d');
-  if (note) note.style.display = 'none';
-  window.__hero3d = { mode: 'fallback', dpr: 1, frames: 0, avgRenderMs: 0, degraded: false,
-    measure: async () => 0 };
+const P = {
+  camY: 1.40, camZ: 3.35, fov: 34, lookY: 1.09, lookZ: -0.15,
+  deskTopY: 1.14, deskFrontZ: 2.30, deskBackZ: 1.84,
+  portraitZ: -0.20, portraitH: 0.72, portraitCY: 1.10,
+  pitchY: -2.4, pitchNear: -2, pitchFar: -120, pitchW: 150,
+};
+window.__fit = P;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isPhone, powerPreference: 'high-performance' });
+const dpr = Math.min(devicePixelRatio || 1, isPhone ? 1.75 : 2);
+renderer.setPixelRatio(dpr);
+renderer.setClearColor(0x060910, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060910);
+scene.fog = new THREE.FogExp2(0x0b1420, 0.0055);
+
+const camera = new THREE.PerspectiveCamera(P.fov, 1, 0.05, 400);
+camera.position.set(0, P.camY, P.camZ);
+camera.lookAt(0, P.lookY, P.lookZ);
+
+scene.add(new THREE.HemisphereLight(0x9fb6d6, 0x122016, 0.6));
+const key = new THREE.DirectionalLight(0xfff6ea, 3.0);
+key.position.set(-5, 18, 8);
+key.castShadow = true;
+key.shadow.mapSize.set(isPhone ? 512 : 1024, isPhone ? 512 : 1024);
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -3, near: 1, far: 44 });
+key.shadow.bias = -0.0012; key.shadow.normalBias = 0.02;
+scene.add(key);
+const cool = new THREE.DirectionalLight(0xc2d8ff, 0.9);
+cool.position.set(6, 8, -12);
+scene.add(cool);
+const faceFill = new THREE.PointLight(0xfff2de, 4.5, 7, 2);
+faceFill.position.set(0.8, 1.55, 1.9);
+scene.add(faceFill);
+
+// ── النجيلة ──
+function pitchTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 768;
+  const g = c.getContext('2d');
+  g.fillStyle = '#2a6b3c'; g.fillRect(0, 0, 512, 768);
+  for (let i = 0; i < 12; i++) {
+    g.fillStyle = i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.09)';
+    g.fillRect(0, (i * 768) / 12, 512, 768 / 12);
+  }
+  g.strokeStyle = 'rgba(248,250,248,.8)'; g.lineWidth = 4;
+  g.strokeRect(26, 20, 460, 728);
+  g.beginPath(); g.moveTo(26, 384); g.lineTo(486, 384); g.stroke();
+  g.beginPath(); g.arc(256, 384, 62, 0, Math.PI * 2); g.stroke();
+  g.strokeRect(138, 20, 236, 96); g.strokeRect(196, 20, 120, 46);
+  g.strokeRect(138, 652, 236, 96);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
+const pitch = new THREE.Mesh(
+  new THREE.PlaneGeometry(P.pitchW, Math.abs(P.pitchFar - P.pitchNear)),
+  new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.95, metalness: 0, emissive: 0x0a1c10, emissiveIntensity: 0.6 })
+);
+pitch.rotation.x = -Math.PI / 2;
+pitch.position.set(0, P.pitchY, (P.pitchNear + P.pitchFar) / 2);
+pitch.receiveShadow = true;
+scene.add(pitch);
 
-function webglOK() {
-  try { const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
+function radialTex(inner, outer) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+  gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
 }
-const conn = navigator.connection || {};
-const mem = navigator.deviceMemory || 4;
-if (forceNo || !webglOK() || conn.saveData === true || mem <= 1) { fallback(); } else {
-  try { start().catch(() => fallback()); } catch (e) { fallback(); }
-}
-
-async function start() {
-  const THREE = await import('three');
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-
-  let dpr = Math.min(devicePixelRatio || 1, isPhone ? 1.6 : 2);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isPhone, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(dpr);
-  renderer.setClearColor(0x07070a, 1);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  try {
-    const gl = renderer.getContext();
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
-    if (!force3d && /swiftshader|llvmpipe|software|basic render/i.test(String(r))) { fallback(); return; }
-  } catch (e) {}
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x07070a);
-  scene.fog = new THREE.FogExp2(0x07070a, 0.052);
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
-  camera.position.set(0, 2.05, 9.0);
-  camera.lookAt(0, 1.15, 0);
-
-  // ── إضاءة: كشاف ملعب ليلي واحد + ريم أحمر + فيل ذهبي ──
-  const hemi = new THREE.HemisphereLight(0x2a2140, 0x120a06, 0.55);
-  scene.add(hemi);
-
-  const key = new THREE.DirectionalLight(0xffd9a6, 3.9);
-  key.position.set(-2.6, 6.2, 4.2);
-  key.castShadow = true;
-  key.shadow.mapSize.set(isPhone ? 512 : 1024, isPhone ? 512 : 1024);
-  key.shadow.camera.left = -5; key.shadow.camera.right = 5;
-  key.shadow.camera.top = 5; key.shadow.camera.bottom = -2;
-  key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
-  key.shadow.bias = -0.0012;
-  key.shadow.normalBias = 0.02;
-  scene.add(key);
-
-  const rim = new THREE.DirectionalLight(0xc8102e, 2.4);
-  rim.position.set(3.4, 2.4, -3.2);
-  scene.add(rim);
-
-  const fill = new THREE.PointLight(0xe9c25c, 26, 16, 2);
-  fill.position.set(1.8, 1.2, 2.6);
-  scene.add(fill);
-
-  const root = new THREE.Group();
-  scene.add(root);
-  // ── النجيلة: خطوط قصّة + لمعة كشاف، بتستقبل الظل ──
-  function pitchTexture() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = '#0a140e'; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 8; i++) {
-      g.fillStyle = i % 2 ? 'rgba(255,255,255,.030)' : 'rgba(0,0,0,.16)';
-      g.fillRect(0, i * 32, 256, 32);
-    }
-    for (let i = 0; i < 2600; i++) {
-      g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.035) + ')';
-      g.fillRect(Math.random() * 256, Math.random() * 256, 1, 1);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(6, 26);
-    t.anisotropy = 2;
-    return t;
-  }
-  const pitch = new THREE.Mesh(
-    new THREE.PlaneGeometry(60, 90),
-    new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.88, metalness: 0.05, color: 0xdcecd6 })
-  );
-  pitch.rotation.x = -Math.PI / 2;
-  pitch.position.z = -12; pitch.position.y = -1.55;
-  pitch.receiveShadow = true;
-  scene.add(pitch);
-
-  // ── المدرجات: كتلة داكنة بعيدة، وشرايط نور دافية ──
-  const standMat = new THREE.MeshStandardMaterial({ color: 0x0b0b12, roughness: 0.95, metalness: 0.1 });
-  const stands = new THREE.Group();
-  for (let i = 0; i < 22; i++) {
-    const a = -Math.PI * 0.5 + (i / 21) * Math.PI;
-    const h = 1.1 + Math.random() * 1.5;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, h, 1.6), standMat);
-    b.position.set(Math.cos(a) * 12.5, h / 2 - 0.4, Math.sin(a) * 9.5 - 7);
-    b.rotation.y = -a + Math.PI / 2;
-    stands.add(b);
-  }
-  const glowMat = new THREE.MeshBasicMaterial({ color: 0xe9c25c, transparent: true, opacity: 0.32 });
-  for (let i = 0; i < 14; i++) {
-    const a = -Math.PI * 0.46 + (i / 13) * Math.PI * 0.92;
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.055), glowMat);
-    s.position.set(Math.cos(a) * 11.9, 0.55 + Math.random() * 1.4, Math.sin(a) * 9.0 - 7);
-    s.rotation.y = -a + Math.PI / 2;
-    stands.add(s);
-  }
-  scene.add(stands);
-
-  // ── الصورة: بورتريه من غير برواز، بيدوب في المشهد ──
-  const tex = await new THREE.TextureLoader().loadAsync('assets/hero-mohamed.webp');
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 1;
-  const PORTRAIT_H = 3.4;
-  const portraitW = PORTRAIT_H * (720 / 960);
-  const portrait = new THREE.Mesh(
-    new THREE.PlaneGeometry(portraitW, PORTRAIT_H),
-    new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false,
-      uniforms: { map: { value: tex }, uGold: { value: new THREE.Color(0xe9c25c) } },
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: [
-        'uniform sampler2D map; uniform vec3 uGold; varying vec2 vUv;',
-        'void main(){',
-        '  vec4 c = texture2D(map, vUv);',
-        '  vec2 q = (vUv - vec2(0.5, 0.44)) / vec2(0.40, 0.46);',
-        '  float edge = length(q);',
-        '  float a = smoothstep(1.0, 0.42, edge);',
-        '  a *= smoothstep(0.02, 0.16, vUv.y);',
-        '  vec3 col = c.rgb;',
-        '  col *= mix(0.86, 1.10, smoothstep(0.0, 0.85, vUv.y));',
-        '  col += uGold * smoothstep(0.72, 1.0, edge) * 0.22;',
-        '  gl_FragColor = vec4(col, a * c.a);',
-        '}'
-      ].join('\n')
-    })
-  );
-  portrait.position.set(0, PORTRAIT_H / 2, 0);
-  portrait.renderOrder = 3;
-  root.add(portrait);
-
-  // بركة نور دافية تحت رجله + ظل ناعم على النجيلة
-  function radialTexture(inner, outer) {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const g = c.getContext('2d');
-    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-    gr.addColorStop(0, inner); gr.addColorStop(1, outer);
-    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  }
-  const pool = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.4, 2.4),
-    new THREE.MeshBasicMaterial({ map: radialTexture('rgba(233,194,92,.55)', 'rgba(233,194,92,0)'),
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-  );
+// برك نور الكشافات
+for (const [x, z, r, op] of [[-14, -14, 30, 0.20], [16, -26, 34, 0.17], [0, -48, 46, 0.14]]) {
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(r, r * 0.72),
+    new THREE.MeshBasicMaterial({ map: radialTex('rgba(230,244,255,.85)', 'rgba(230,244,255,0)'),
+      transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }));
   pool.rotation.x = -Math.PI / 2;
-  pool.position.set(0, 0.012, 0.35);
-  pool.renderOrder = 2;
-  root.add(pool);
-
-  const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.5, 1.35),
-    new THREE.MeshBasicMaterial({ map: radialTexture('rgba(0,0,0,.85)', 'rgba(0,0,0,0)'),
-      transparent: true, depthWrite: false })
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(-0.35, 0.008, 0.1);
-  root.add(shadow);
-  // ── مجسمات CC0 / CC BY من Poly Pizza ──
-  const loader = new GLTFLoader();
-  function fitProp(obj, size, at, rotY) {
-    const box = new THREE.Box3().setFromObject(obj);
-    const dim = new THREE.Vector3(); box.getSize(dim);
-    const s = size / Math.max(dim.x, dim.y, dim.z);
-    obj.scale.setScalar(s);
-    const b2 = new THREE.Box3().setFromObject(obj);
-    const c = new THREE.Vector3(); b2.getCenter(c);
-    obj.position.x += at.x - c.x;
-    obj.position.z += at.z - c.z;
-    obj.position.y += at.y - b2.min.y;
-    if (rotY) obj.rotation.y += rotY;
-    obj.traverse((n) => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = false;
-      if (n.material) { n.material.envMapIntensity = 0.9; } } });
-    root.add(obj);
-    return obj;
-  }
-  const plinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.34, 0.40, 0.40, 24),
-    new THREE.MeshStandardMaterial({ color: 0x14121a, roughness: 0.55, metalness: 0.45 })
-  );
-  plinth.visible = false;
-
-  const props = [];
-  const jobs = [
-    loader.loadAsync('assets/m2/ballB.glb').then((g) => fitProp(g.scene, 0.34, { x: 1.45, y: 0.91, z: 1.55 }, 0)),
-    loader.loadAsync('assets/m2/trophy.glb').then((g) => fitProp(g.scene, 0.52, { x: -1.62, y: 0.91, z: 1.45 }, 0)),
-    loader.loadAsync('assets/m2/goal.glb').then((g) => fitProp(g.scene, 5.2, { x: 1.2, y: -1.55, z: -6.2 }, 0.35))
-  ];
-  for (const j of jobs) { try { const p = await j; if (p) props.push(p); } catch (e) {} }
-
-  // ── كابينة التعليق: ديسك أمامه، والنص على واجهته ──
-  const deskMat = new THREE.MeshStandardMaterial({ color: 0x141019, roughness: 0.42, metalness: 0.55 });
-  const deskTopMat = new THREE.MeshStandardMaterial({ color: 0x2a2030, roughness: 0.3, metalness: 0.7 });
-  const desk = new THREE.Group();
-  const deskBody = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.95, 1.4), deskMat);
-  deskBody.position.set(0, 0.32, 1.75);
-  deskBody.castShadow = true; deskBody.receiveShadow = true;
-  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.11, 1.8), deskTopMat);
-  deskTop.position.set(0, 0.85, 1.75);
-  deskTop.castShadow = true; deskTop.receiveShadow = true;
-  const deskEdge = new THREE.Mesh(new THREE.BoxGeometry(7.62, 0.035, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0xe9c25c, emissive: 0xe9c25c, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.6 }));
-  deskEdge.position.set(0, 0.91, 2.62);
-  desk.add(deskBody, deskTop, deskEdge);
-  root.add(desk);
-
-  // ── غبار خفيف في نور الكشاف ──
-  const dustN = isPhone ? 26 : 60;
-  const dustGeo = new THREE.BufferGeometry();
-  const dp = new Float32Array(dustN * 3);
-  for (let i = 0; i < dustN; i++) {
-    dp[i * 3] = (Math.random() - 0.5) * 7;
-    dp[i * 3 + 1] = Math.random() * 3.4;
-    dp[i * 3 + 2] = (Math.random() - 0.5) * 4 - 0.6;
-  }
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-    color: 0xf6e2a6, size: 0.035, transparent: true, opacity: 0.45, depthWrite: false, sizeAttenuation: true
-  }));
-  root.add(dust);
-
-  // ── تركيب الكادر: الصورة تاخد المساحة اللي فوق النص بالظبط ──
-  const footA = new THREE.Object3D(); footA.position.set(0, 0, 0);
-  const headA = new THREE.Object3D(); headA.position.set(0, PORTRAIT_H, 0);
-  root.add(footA, headA);
-  let pxPer = 1;
-  const v = new THREE.Vector3();
-  function toPx(p) {
-    v.copy(p).applyMatrix4(root.matrixWorld).project(camera);
-    return (1 - v.y) / 2 * stageH;
-  }
-  let stageH = 1;
-  function fit() {
-    const r = stage.getBoundingClientRect();
-    const w = Math.max(1, r.width), h = Math.max(1, r.height);
-    stageH = h;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld(true);
-    const visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
-    pxPer = h / visH;
-
-    const copyTop = copyEl ? copyEl.getBoundingClientRect().top - r.top : h * 0.53;
-    const avail = Math.max(200, Math.min(copyTop - 6, h * 0.74));
-    const targetFeet = avail * 0.58;
-    const targetH = targetFeet * 0.90;
-    let s = root.scale.x || 1;
-    let ry = root.position.y;
-    for (let i = 0; i < 5; i++) {
-      root.scale.setScalar(s);
-      root.position.y = ry;
-      root.updateMatrixWorld(true);
-      const feet = toPx(footA.position);
-      const head = toPx(headA.position);
-      const hp = Math.max(1, feet - head);
-      s *= targetH / hp;
-      s = Math.max(0.05, Math.min(6, s));
-      ry += (feet - targetFeet) / pxPer;
-    }
-    root.scale.setScalar(s);
-    root.position.y = ry;
-    root.updateMatrixWorld(true);
-    window.__fit = { s: +s.toFixed(3), ry: +ry.toFixed(3), feet: Math.round(toPx(footA.position)), head: Math.round(toPx(headA.position)) };
-  }
-  fit();
-  addEventListener('resize', fit, { passive: true });
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
-  // ── تفاعل: ماوس على الديسكتوب، جيرو على الموبايل ──
-  let tx = 0, ty = 0, cx = 0, cy = 0;
-  addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-  }, { passive: true });
-  function onOrient(e) {
-    if (e.beta == null || e.gamma == null) return;
-    tx = Math.max(-1, Math.min(1, e.gamma / 32));
-    ty = Math.max(-1, Math.min(1, (e.beta - 45) / 40));
-  }
-  if (matchMedia('(pointer: coarse)').matches) {
-    const startGyro = () => {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then((st) => {
-          if (st === 'granted') addEventListener('deviceorientation', onOrient, { passive: true });
-        }).catch(() => {});
-      } else {
-        addEventListener('deviceorientation', onOrient, { passive: true });
-      }
-    };
-    addEventListener('pointerdown', startGyro, { once: true, passive: true });
-    setTimeout(startGyro, 2500);
-  }
-
-  let visible = true, onScreen = true, raf = 0, last = 0;
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
-  if (window.IntersectionObserver) {
-    new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; }, { threshold: 0.02 })
-      .observe(document.getElementById('hero'));
-  }
-
-  // لو الجهاز تعبان، نقلل الشغل بدل ما الصفحة تتقطع
-  let probeFrames = 0, tuned = false, degraded = false, renderCost = 0, renderCount = 0;
-  const targetMs = isPhone ? 1000 / 30 : (mem <= 4 ? 1000 / 45 : 1000 / 60);
-  function tune() {
-    if (tuned) return;
-    probeFrames++;
-    if (probeFrames < 45) return;
-    tuned = true;
-    const avg = renderCount ? renderCost / renderCount : 0;
-    if (avg > 8) {
-      degraded = true;
-      renderer.shadowMap.enabled = false;
-      key.castShadow = false;
-      dpr = Math.max(0.75, dpr * 0.8);
-      renderer.setPixelRatio(dpr);
-      fit();
-    }
-  }
-
-  const t0 = performance.now();
-  let frameNo = 0;
-  function loop(t) {
-    raf = requestAnimationFrame(loop);
-    if (!visible || !onScreen) return;
-    if (t - last < targetMs) return;
-    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
-    last = t;
-    const time = (t - t0) / 1000;
-
-    cx += (tx - cx) * 0.05;
-    cy += (ty - cy) * 0.05;
-
-    // حركة كاميرا بطيئة + بارالاكس، زي كاميرا بتلف حوالين المشهد
-    camera.position.z = 9.0 + Math.sin(time * 0.20) * 0.22;
-    camera.position.x = cx * 0.55;
-    camera.position.y = 2.05 - cy * 0.10 + Math.sin(time * 0.14) * 0.03;
-    camera.lookAt(0, 1.15, 0);
-    root.rotation.y = cx * 0.09;
-    root.rotation.x = -cy * 0.02;
-
-    if (!reduce) {
-      dust.rotation.y += dt * 0.035;
-      if (props[0]) props[0].position.y = Math.sin(time * 0.9) * 0.006;
-      portrait.position.y = PORTRAIT_H / 2 + Math.sin(time * 0.65) * 0.012;
-    }
-
-    if (frameNo++ === 2) { renderer.shadowMap.autoUpdate = false; }
-    const rt0 = performance.now();
-    renderer.render(scene, camera);
-    renderCost += performance.now() - rt0; renderCount++;
-    if (window.__hero3d) window.__hero3d.frames++;
-    tune();
-  }
-  requestAnimationFrame(loop);
-
-  window.__hero3d = {
-    mode: '3d', dpr, frames: 0, degraded: false,
-    get avgRenderMs() { return renderCount ? +(renderCost / renderCount).toFixed(3) : 0; },
-    measure(ms) {
-      return new Promise((res) => {
-        const f0 = this.frames, t1 = performance.now();
-        setTimeout(() => res(Math.round((this.frames - f0) / ((performance.now() - t1) / 1000))), ms || 2500);
-      });
-    }
-  };
+  pool.position.set(x, P.pitchY + 0.02, z);
+  scene.add(pool);
 }
+
+// ── لوحة إعلانات على حرف الملعب: الخط الأفقي اللي بيقرا «استاد» ──
+function boardTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0d1622'; g.fillRect(0, 0, 1024, 64);
+  const cols = ['#e9c25c', '#f4f7fb', '#e9c25c', '#8fb4e8'];
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = cols[i % cols.length];
+    g.globalAlpha = 0.85;
+    g.fillRect(i * 128 + 10, 16, 108, 32);
+    g.globalAlpha = 1;
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1);
+  return t;
+}
+const boards = new THREE.Mesh(new THREE.BoxGeometry(90, 1.05, 0.3),
+  new THREE.MeshBasicMaterial({ map: boardTexture(), color: 0xdfe8f2 }));
+boards.position.set(0, P.pitchY + 0.52, -45);
+scene.add(boards);
+
+// ── المدرجات ──
+function crowdTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b2534'; g.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 1400; i++) {
+    g.fillStyle = 'rgba(' + (185 + Math.random() * 60 | 0) + ',' + (175 + Math.random() * 60 | 0) + ',' + (165 + Math.random() * 60 | 0) + ',' + (0.12 + Math.random() * 0.5) + ')';
+    g.fillRect(Math.random() * 256, Math.random() * 64, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(110, 1);
+  return t;
+}
+const tierMat = new THREE.MeshStandardMaterial({ map: crowdTexture(), color: 0x93a3b8, roughness: 0.98 });
+const walkMat = new THREE.MeshBasicMaterial({ color: 0x6d7f96 });
+const bowl = new THREE.Group();
+for (let i = 0; i < 3; i++) {
+  const step = new THREE.Mesh(new THREE.BoxGeometry(180 - i * 6, 3.4, 6), tierMat);
+  step.position.set(0, 1.5 + i * 3.4, -34 - i * 6);
+  bowl.add(step);
+  const walk = new THREE.Mesh(new THREE.BoxGeometry(181 - i * 6, 0.10, 0.16), walkMat);
+  walk.position.set(0, 1.5 + i * 3.4 + 1.7, -34 - i * 6 + 3);
+  bowl.add(walk);
+}
+const roof = new THREE.Mesh(new THREE.BoxGeometry(186, 0.5, 2), new THREE.MeshBasicMaterial({ color: 0xcfdcee }));
+roof.position.set(0, 12.6, -49);
+bowl.add(roof);
+scene.add(bowl);
+
+// ── أبراج الكشافات ──
+const mastMat = new THREE.MeshStandardMaterial({ color: 0x232c3c, roughness: 0.7, metalness: 0.5 });
+const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffdf6 });
+for (const [x, z, s] of [[-7, -52, 1.0], [7, -52, 1.0]]) {
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.5, 11, 0.5), mastMat);
+  mast.position.set(x, 3.4, z);
+  scene.add(mast);
+  const bank = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.6), lampMat);
+  bank.position.set(x, 9.4, z + 0.4);
+  scene.add(bank);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(235,246,255,.75)', 'rgba(235,246,255,0)'),
+    transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  halo.scale.set(22, 22, 1);
+  halo.position.set(x, 9.4, z + 1.0);
+  scene.add(halo);
+}
+
+// ── المرمى ──
+const goal = new THREE.Group();
+const postMat = new THREE.MeshBasicMaterial({ color: 0xf2f7fb });
+const bar = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), postMat); m.position.set(x, y, z); goal.add(m); };
+bar(7.32, 0.20, 0.20, 0, 2.44, 0);
+bar(0.20, 2.44, 0.20, -3.58, 1.22, 0);
+bar(0.20, 2.44, 0.20, 3.58, 1.22, 0);
+function netTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.strokeStyle = 'rgba(244,250,255,.7)'; g.lineWidth = 1;
+  for (let i = 0; i <= 128; i += 9) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 2);
+  return t;
+}
+const net = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.44),
+  new THREE.MeshBasicMaterial({ map: netTexture(), transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+net.position.set(0, 1.22, -1.8);
+goal.add(net);
+goal.position.set(2.4, P.pitchY, -32);
+goal.rotation.y = 0.28;
+scene.add(goal);
+
+// ── البورتريه ──
+const ptex = await new THREE.TextureLoader().loadAsync('assets/mohamed-cutout.webp');
+ptex.colorSpace = THREE.SRGBColorSpace;
+const portrait = new THREE.Mesh(
+  new THREE.PlaneGeometry(P.portraitH * 0.7824, P.portraitH),
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { map: { value: ptex } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: [
+      'uniform sampler2D map; varying vec2 vUv;',
+      'void main(){',
+      '  vec4 c = texture2D(map, vUv);',
+      '  float lit = 0.66 + 0.42 * (1.0 - vUv.x) * smoothstep(0.02, 0.7, 1.0 - vUv.y);',
+      '  vec3 col = c.rgb * lit;',
+      '  float g = dot(col, vec3(0.299, 0.587, 0.114));',
+      '  col = mix(vec3(g), col, 0.86);',
+      '  col *= vec3(1.02, 1.0, 0.97);',
+      '  col = mix(col, col * vec3(0.74, 0.82, 0.96), smoothstep(0.4, 0.0, vUv.y) * 0.5);',
+      '  gl_FragColor = vec4(col, c.a);',
+      '}'
+    ].join('\n')
+  })
+);
+portrait.position.set(-0.05, P.portraitCY, P.portraitZ);
+portrait.renderOrder = 2;
+scene.add(portrait);
+
+// ── الديسك + المايك ──
+const desk = new THREE.Group();
+const deskMat = new THREE.MeshStandardMaterial({ color: 0x262c38, roughness: 0.28, metalness: 0.55 });
+const topW = 7.0, topD = Math.abs(P.deskFrontZ - P.deskBackZ);
+const top = new THREE.Mesh(new THREE.BoxGeometry(topW, 0.05, topD), deskMat);
+top.position.set(0, P.deskTopY, (P.deskFrontZ + P.deskBackZ) / 2);
+top.receiveShadow = true;
+desk.add(top);
+const lip = new THREE.Mesh(new THREE.BoxGeometry(topW, 0.13, 0.04), deskMat);
+lip.position.set(0, P.deskTopY - 0.085, P.deskFrontZ - 0.02);
+desk.add(lip);
+const edge = new THREE.Mesh(new THREE.BoxGeometry(topW, 0.02, 0.026),
+  new THREE.MeshStandardMaterial({ color: 0xe9c25c, emissive: 0xe9c25c, emissiveIntensity: 0.4, roughness: 0.4, metalness: 0.8 }));
+edge.position.set(0, P.deskTopY - 0.004, P.deskFrontZ + 0.003);
+desk.add(edge);
+// مايك على الديسك
+const micMat = new THREE.MeshStandardMaterial({ color: 0x0e1118, roughness: 0.45, metalness: 0.7 });
+const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.02, 20), micMat);
+micBase.position.set(1.05, P.deskTopY + 0.01, 2.02);
+const micArm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.30, 10), micMat);
+micArm.position.set(1.05, P.deskTopY + 0.16, 2.02);
+micArm.rotation.z = 0.12;
+const micHead = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.08, 6, 12), micMat);
+micHead.position.set(1.09, P.deskTopY + 0.33, 2.02);
+desk.add(micBase, micArm, micHead);
+scene.add(desk);
+
+// ── الرندر ──
+function resize() {
+  const r = stage.getBoundingClientRect();
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  window.__fit = { ...P, w, h, aspect: +(w / h).toFixed(3) };
+}
+addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+let acc = 0, n = 0;
+window.__hero3d = { mode: '3d', dpr, avgRenderMs: 0, frames: 0,
+  measure(ms = 2000) { return new Promise((res) => { const s = performance.now(); let f = 0;
+    const tick = () => { f++; if (performance.now() - s < ms) requestAnimationFrame(tick); else res(+(f / ((performance.now() - s) / 1000)).toFixed(1)); };
+    requestAnimationFrame(tick); }); } };
+function frame() {
+  const t = clock.getElapsedTime();
+  if (!reduce) {
+    camera.position.x = Math.sin(t * 0.18) * 0.09;
+    camera.position.y = P.camY + Math.sin(t * 0.26) * 0.015;
+    camera.lookAt(camera.position.x * 0.25, P.lookY, P.lookZ);
+  }
+  const a = performance.now();
+  renderer.render(scene, camera);
+  acc += performance.now() - a; n++;
+  if (n >= 30) { window.__hero3d.avgRenderMs = +(acc / n).toFixed(2); acc = 0; n = 0; }
+  window.__hero3d.frames++;
+  requestAnimationFrame(frame);
+}
+frame();
+
 </script>
 </body>
 </html>
