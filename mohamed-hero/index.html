@@ -409,7 +409,7 @@ if (S.desk > 0) {
   })();
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.098, 28, 20),
     new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.62, metalness: 0.05 }));
-  ball.position.set(-0.13, 1.165, frontZ - 1.50);
+  ball.position.set(-0.32, 1.165, frontZ - 1.62);
   ball.castShadow = true;
   // ظل تلامس ناعم تحت الكورة وقاعدة المايك
   const shadowTex = (() => {
@@ -433,7 +433,8 @@ if (S.desk > 0) {
   micG.position.set(0.30, 1.06, frontZ - 1.62);
   micG.scale.setScalar(0.78);
   micG.add(base, arm, joint, head);
-  desk.add(top, backEdge, micG, ball, ballShadow, micShadow, deskLight, deskLight2);
+  // الكورة اتشالت: على 390 بتقرا كلطخة رمادية أكتر ما بتقرا كورة
+desk.add(top, backEdge, micG, micShadow, deskLight, deskLight2);
   scene.add(desk);
 }
 
