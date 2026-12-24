@@ -133,7 +133,7 @@ const isPhone = innerWidth < 760;
 // ثلاث كادرات: قريب / متوسط / واسع
 const SHOTS = {
   close: { d: 1.95, fov: 50, camY: 1.36, lookY: 1.26, lookZ: -30, desk: 0.0 },
-  mid:   { d: 2.15, fov: 58, camY: 1.48, lookY: 1.30, lookZ: -30, desk: 1.0 },
+  mid:   { d: 2.15, fov: 58, camY: 1.56, lookY: 1.30, lookZ: -30, desk: 1.0 },
   wide:  { d: 4.30, fov: 68, camY: 1.46, lookY: 1.14, lookZ: -34, desk: 1.0 },
 };
 const shotName = new URLSearchParams(location.search).get('shot') || 'mid';
@@ -353,44 +353,42 @@ const portrait = new THREE.Mesh(
     ].join('\n')
   })
 );
-portrait.position.set(0, P.portraitCY, P.portraitZ);
+portrait.position.set(0, P.portraitCY + 0.24, P.portraitZ);
 portrait.renderOrder = 2;
 scene.add(portrait);
 
 // ── الديسك: سطح بيتلقى النور، مايك، وكورة ──
 if (S.desk > 0) {
   const camZ = P.portraitZ + S.d;
-  const frontZ = camZ - 0.34, backZ = camZ - 2.30, w = 5.6;
+  const frontZ = camZ - 0.05, backZ = camZ - 2.30, w = 5.6;
   const desk = new THREE.Group();
-  const deskMat = new THREE.MeshStandardMaterial({ color: 0x46506a, roughness: 0.30, metalness: 0.30 });
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x2c3444, roughness: 0.40, metalness: 0.24 });
   const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, Math.abs(frontZ - backZ)), deskMat);
   top.position.set(0, 1.06, (frontZ + backZ) / 2);
   top.receiveShadow = true;
   desk.add(top);
-  const apron = new THREE.Mesh(new THREE.BoxGeometry(w, 0.20, 0.05), deskMat);
-  apron.position.set(0, 0.96, frontZ + 0.02);
-  desk.add(apron);
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(w, 0.022, 0.028),
-    new THREE.MeshStandardMaterial({ color: 0xe9c25c, emissive: 0xe9c25c, emissiveIntensity: 0.55, roughness: 0.4, metalness: 0.8 }));
-  edge.position.set(0, 1.086, frontZ + 0.012);
-  desk.add(edge);
+  // حرف خلفي رفيع: يعرّف سطح الديسك كجسم له سماكة
+  const backEdge = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.05),
+    new THREE.MeshStandardMaterial({ color: 0x2f394b, roughness: 0.35, metalness: 0.45 }));
+  backEdge.position.set(0, 1.055, backZ + 0.02);
+  desk.add(backEdge);
   // نور دافي على سطح الديسك
-  const deskLight = new THREE.PointLight(0xffe9c8, 14, 5.2, 2);
-  deskLight.position.set(0.1, 2.05, frontZ - 0.95);
+  const deskLight = new THREE.PointLight(0xffe9c8, 32, 3.6, 2);
+  deskLight.position.set(0.0, 1.74, frontZ - 0.75);
   const deskLight2 = new THREE.PointLight(0xdfeaff, 5, 4.0, 2);
   deskLight2.position.set(-1.2, 1.85, frontZ - 1.7);
   desk.add(deskLight);
   // المايك: قاعدة + ذراع + رأس
   const micMat = new THREE.MeshStandardMaterial({ color: 0x0d1118, roughness: 0.4, metalness: 0.75 });
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.035, 24), micMat);
-  base.position.set(0.33, 1.10, frontZ - 1.30);
+  base.position.set(0, 0.04, 0);
   const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 12), micMat);
-  arm.position.set(0.33, 1.20, frontZ - 1.30);
+  arm.position.set(0, 0.14, 0);
   arm.rotation.z = 0.10;
   const joint = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), micMat);
-  joint.position.set(0.35, 1.29, frontZ - 1.30);
+  joint.position.set(0.02, 0.23, 0);
   const head = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.11, 8, 16), micMat);
-  head.position.set(0.37, 1.35, frontZ - 1.30);
+  head.position.set(0.04, 0.29, 0);
   head.rotation.z = 0.35;
   // الكورة على الديسك
   const ballTex = (() => {
@@ -409,9 +407,9 @@ if (S.desk > 0) {
     }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.108, 28, 20),
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.098, 28, 20),
     new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.62, metalness: 0.05 }));
-  ball.position.set(-0.09, 1.175, frontZ - 1.14);
+  ball.position.set(-0.13, 1.165, frontZ - 1.50);
   ball.castShadow = true;
   // ظل تلامس ناعم تحت الكورة وقاعدة المايك
   const shadowTex = (() => {
@@ -430,8 +428,12 @@ if (S.desk > 0) {
   ballShadow.position.set(ball.position.x + 0.02, 1.089, ball.position.z + 0.03);
   const micShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.34), shadowMat);
   micShadow.rotation.x = -Math.PI / 2;
-  micShadow.position.set(base.position.x + 0.03, 1.089, base.position.z + 0.02);
-  desk.add(top, base, arm, joint, head, ball, ballShadow, micShadow, deskLight, deskLight2);
+  micShadow.position.set(0.32, 1.089, frontZ - 1.60);
+  const micG = new THREE.Group();
+  micG.position.set(0.30, 1.06, frontZ - 1.62);
+  micG.scale.setScalar(0.78);
+  micG.add(base, arm, joint, head);
+  desk.add(top, backEdge, micG, ball, ballShadow, micShadow, deskLight, deskLight2);
   scene.add(desk);
 }
 
